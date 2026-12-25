@@ -1,3 +1,4 @@
+import { auth } from "../lib/firebase";
 import { RecommendedLiterature, PracticeLabTask } from "../types";
 import { getCachedAudio, cacheAudio } from "../lib/audioCache";
 import { pcmToWav } from "../lib/audioUtils";
@@ -9,7 +10,7 @@ async function callApi(endpoint: string, body: any): Promise<any> {
   const url = `/api/gemini/${endpoint}`;
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${(await auth.currentUser?.getIdToken()) ?? ""}` },
     body: JSON.stringify(body),
   });
   if (!res.ok) {

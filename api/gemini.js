@@ -3,6 +3,7 @@
 // GEMINI_API_KEY is read from server-side environment only
 
 import { GoogleGenAI } from "@google/genai";
+import { authorize } from "../server/auth.js";
 
 const MODEL = "gemini-2.5-flash";
 
@@ -104,22 +105,22 @@ const handlers = {
 };
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
-  if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+
+  const auth = await authorize(req.headers.authorization);
+  if (auth.status !== 200) return res.status(auth.status).json({ error: auth.error });
+  if (JSON.stringify(req.body || {}).length > 100_000) return res.status(413).json({ error: "Request too large" });
 
   try {
     console.log(`[gemini] Endpoint=${req.query.endpoint}`);
     const endpoint = req.query.endpoint || "chatWithMentor";
-    const handler = handlers[endpoint];
+    const handler = Object.hasOwn(handlers, endpoint) ? handlers[endpoint] : undefined;
     if (!handler) return res.status(404).json({ error: `Unknown endpoint: ${endpoint}` });
     const result = await handler(req.body);
     return res.status(200).json(result);
   } catch (err) {
     console.error("[gemini] Error:", err.message);
-    return res.status(500).json({ error: err.message || "Internal error" });
+    return res.status(500).json({ error: "Internal error" });
   }
 }

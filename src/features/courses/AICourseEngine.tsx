@@ -53,7 +53,8 @@ export const AICourseEngine: React.FC = () => {
       id: `ai-${Date.now()}`,
       title: `${skill.name} — ${activeGoal.title}`,
       category: cat.id,
-      subfield: sub.id,\n      totalLevels: 20,
+      subfield: sub.id,
+      totalLevels: 20,
       currentLevel: 0,
       status: "generating",
       topics: sub.courseTopics?.slice(0, 5) || [skill.name]

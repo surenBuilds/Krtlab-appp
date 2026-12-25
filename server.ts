@@ -3,6 +3,7 @@ import path from "path";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
 import geminiRoutes from "./server/routes/gemini";
+import { authorize } from "./server/auth.js";
 import { requestLogger } from "./server/middleware/logger";
 import { errorHandler } from "./server/middleware/errorHandler";
 
@@ -11,10 +12,14 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const isProduction = process.env.NODE_ENV === "production";
 
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+app.use(express.json({ limit: "200kb" }));
+app.use(express.urlencoded({ extended: true, limit: "200kb" }));
 app.use(requestLogger);
-app.use("/api/gemini", geminiRoutes);
+app.use("/api/gemini", async (req, res, next) => {
+  const auth = await authorize(req.headers.authorization);
+  if (auth.status !== 200) { res.status(auth.status).json({ error: auth.error }); return; }
+  next();
+}, geminiRoutes);
 app.use(errorHandler);
 
 app.get("/api/health", (_req, res) => {

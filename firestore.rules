@@ -86,7 +86,7 @@ service cloud.firestore {
     match /lessons/{lessonId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && isValidLesson(request.resource.data);
-      allow update: if isSignedIn() && isValidLesson(request.resource.data);
+      allow update: if isAdmin() && isValidLesson(request.resource.data);
       allow delete: if isAdmin();
     }
 

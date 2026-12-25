@@ -1,3 +1,4 @@
+import { auth } from "../lib/firebase";
 import { Level, OptimizationAudit } from "../types";
 
 export async function runOptimizationEngine(
@@ -13,7 +14,7 @@ export async function runOptimizationEngine(
     const response = await fetch("/api/gemini/runOptimizationEngine", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "application/json", Authorization: `Bearer ${(await auth.currentUser?.getIdToken()) ?? ""}`,
       },
       body: JSON.stringify({ levelData, performance }),
     });
