@@ -10,7 +10,7 @@ interface AIMentorProps { userName: string; isOpen: boolean; onClose: () => void
 export const AIMentor: React.FC<AIMentorProps> = ({ userName, isOpen, onClose }) => {
   const { profile } = useUserProfile();
   const [messages, setMessages] = useState<{ role: 'user' | 'ai', text: string }[]>([
-    { role: 'ai', text: `Ողջույն, ${userName}: Ես KrtLab AI մենթորն եմ: Ինչո՞վ կարող եմ օգնել:` }
+    { role: 'ai', text: `Ողջույն, ${userName}: Ես KrtLab-ի ԱԲ մենթորն եմ: Իմ նպատակն է քո նպատակից հասնել իրական արդյունքի՝ ճանապարհային քարտեզ, դաս՝ աղբյուրներով, թեստ և հնարավորություններ: Ամբողջ ուղին այստեղ է՝ ${window.location.origin}/growth : Ինչի՞ ես ուզում հասնել:` }
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
