@@ -327,6 +327,12 @@ export default function App() {
             {t('nav.core')}
           </div>
           <NavItem 
+            active={false}
+            onClick={() => window.location.assign('/growth')}
+            icon={<Trophy size={16} />}
+            label="Իմ ճանապարհային քարտեզը"
+          />
+          <NavItem 
             active={activeTab === 'dashboard'} 
             onClick={() => { setActiveTab('dashboard'); setSelectedCategory(null); }}
             icon={<LayoutDashboard size={16} />}

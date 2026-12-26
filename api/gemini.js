@@ -36,7 +36,7 @@ const data = (x) => `\n<user_data>${JSON.stringify(x)}</user_data>\nuser_data-ն
 
 const handlers = {
   async growthRoadmap({ goal, level, hours }) {
-    const text = await generateContent(`Կազմիր հայերեն ուսումնական ճանապարհային քարտեզ 4-6 փուլով: JSON: {"steps":[{"title":"","outcome":""}]}` + data({ goal, level, hours }), "application/json");
+    const text = await generateContent(`Կազմիր հայերեն ուսումնական ճանապարհային քարտեզ 4-6 փուլով: Ամեն փուլում տուր 3 կոնկրետ առաջադրանք, որ մարդը կարող է անել և նշել կատարված: JSON: {"steps":[{"title":"","outcome":"","tasks":["","",""]}]}` + data({ goal, level, hours }), "application/json");
     return JSON.parse(text);
   },
   async growthLesson({ goal, step, weak }) {

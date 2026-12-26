@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth, signInWithGoogle } from '../../lib/firebase';
 
-const empty = { goal: '', level: '', hours: '', steps: [] as any[], current: 0, lesson: null as any, quiz: null as any, picked: {} as Record<number, number>, checked: false, weak: [] as string[], strong: [] as string[], opps: null as any };
+const empty = { goal: '', level: '', hours: '', steps: [] as any[], current: 0, lesson: null as any, quiz: null as any, picked: {} as Record<number, number>, checked: false, weak: [] as string[], strong: [] as string[], done: [] as string[], opps: null as any };
 const btn = 'px-4 py-2 rounded-xl bg-primary text-white font-bold disabled:opacity-50';
 
 function Sources({ r }: { r: { text: string; sources: { url: string; title: string }[] } }) {
@@ -43,7 +43,7 @@ export default function Growth() {
     finally { setBusy(false); }
   };
 
-  const roadmap = async () => { const r = await ask('growthRoadmap', s); if (r?.steps?.length) save({ steps: r.steps, current: 0 }); };
+  const roadmap = async () => { const r = await ask('growthRoadmap', s); if (r?.steps?.length) save({ steps: r.steps, current: 0, done: [], lesson: null, quiz: null }); };
   const lesson = async (i: number) => { const r = await ask('growthLesson', { goal: s.goal, step: s.steps[i], weak: s.weak }); if (r) save({ current: i, lesson: r, quiz: null, picked: {}, checked: false }); };
   const quiz = async () => { const r = await ask('growthQuiz', { lesson: s.lesson.text }); if (r?.questions?.length) save({ quiz: r.questions, picked: {}, checked: false }); };
   const check = () => {
@@ -59,6 +59,7 @@ export default function Growth() {
   if (!user) return <main className="max-w-2xl mx-auto p-6 space-y-4"><h1 className="text-2xl font-black">KrtLab. Աճի ուղի</h1><button className={btn} onClick={() => signInWithGoogle()}>Մուտք Google-ով</button></main>;
 
   return <main className="max-w-2xl mx-auto p-6 space-y-6">
+    <a className="underline" href="/">← Կրթլաբ</a>
     <h1 className="text-2xl font-black">KrtLab. Աճի ուղի</h1>
     <p>Ես ձեր ԱԲ մենթորն եմ։ Ասեք նպատակը, և միասին կանցնենք քարտեզից մինչև իրական հնարավորություն։</p>
     {(['goal', 'level', 'hours'] as const).map(f => <input key={f} className="w-full border rounded-xl p-3" maxLength={300} value={s[f]} onChange={e => save({ [f]: e.target.value })}
@@ -66,7 +67,8 @@ export default function Growth() {
     <button className={btn} disabled={busy || !s.goal} onClick={roadmap}>Կազմել քարտեզը</button>
     {busy && <p>Մենթորը աշխատում է…</p>}
     {error && <p className="text-red-600">{error}</p>}
-    {s.steps.map((x, i) => <div key={i} className={`border rounded-xl p-3 ${i === s.current ? 'border-primary' : ''}`}><b>{i + 1}. {x.title}</b><p>{x.outcome}</p><button className="underline" disabled={busy} onClick={() => lesson(i)}>Կազմել դասը</button></div>)}
+    {s.steps.length > 0 && <p className="font-bold">Կատարված է {s.done.length}/{s.steps.reduce((n, x) => n + (x.tasks?.length || 0), 0)} առաջադրանք</p>}
+    {s.steps.map((x, i) => <div key={i} className={`border rounded-xl p-3 ${i === s.current ? 'border-primary' : ''}`}><b>{i + 1}. {x.title}</b><p>{x.outcome}</p>{x.tasks?.map((t: string, j: number) => { const id = `${i}-${j}`; return <label key={id} className="block"><input type="checkbox" checked={s.done.includes(id)} onChange={() => save({ done: s.done.includes(id) ? s.done.filter(d => d !== id) : [...s.done, id] })} /> {t}</label>; })}<button className="underline" disabled={busy} onClick={() => lesson(i)}>Կազմել դասը</button></div>)}
     {s.lesson && <section className="space-y-3"><Sources r={s.lesson} /><button className={btn} disabled={busy} onClick={quiz}>Ստուգել գիտելիքս</button></section>}
     {s.quiz?.map((q: any, i: number) => <fieldset key={i} className="space-y-1"><legend className="font-bold">{q.q}</legend>{q.options.map((o: string, j: number) => <label key={j} className="block"><input type="radio" name={`q${i}`} checked={s.picked[i] === j} disabled={s.checked} onChange={() => save({ picked: { ...s.picked, [i]: j } })} /> {o}{s.checked && j === q.answer ? ' ✓' : ''}</label>)}</fieldset>)}
     {s.quiz && !s.checked && <button className={btn} disabled={Object.keys(s.picked).length < s.quiz.length} onClick={check}>Ավարտել թեստը</button>}
