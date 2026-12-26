@@ -21,7 +21,7 @@ export const CareerPathEngine: React.FC = () => {
   const navigate = useNavigate();
   const gp = profile as unknown as GrowthProfile;
   const userStrengths = gp?.strengths || [];
-  const mastery = gp?.intelligenceState?.skillBaseline || [];
+  const mastery = (gp as any)?.intelligenceState?.skillBaseline || [];
 
   const roles = useMemo(() => CAREER_ROLES.map((role) => {
     const gaps = role.requiredSkills.map((sid, i) => {

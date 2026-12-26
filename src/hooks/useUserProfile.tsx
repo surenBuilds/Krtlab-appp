@@ -502,8 +502,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           const withIntel = {
             ...nextProfile,
             intelligenceState,
-            skills: (intelligenceState as any).canonicalSkills || nextProfile.skills || [],
-            mastery: (intelligenceState as any).canonicalMastery || nextProfile.mastery || [],
+            skills: (intelligenceState as any).canonicalSkills || (nextProfile as any).skills || [],
+            mastery: (intelligenceState as any).canonicalMastery || (nextProfile as any).mastery || [],
           };
           setProfile(withIntel);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(withIntel));
@@ -746,6 +746,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         totalWeeks: decomposition.totalWeeks,
         requiredSkills: decomposition.requiredSkills,
         milestones: decomposition.milestones.map(milestone => ({
+          knowledge: [] as string[],
           ...milestone,
           completed: false,
         })),

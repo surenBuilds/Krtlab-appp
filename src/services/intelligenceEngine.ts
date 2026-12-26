@@ -152,7 +152,7 @@ export function syncEvidenceFromProgress(profile: GrowthProfile, existingState: 
     const evidencePoints = unique.reduce((sum: number, e: SkillEvidence) => sum + (e.points || 0), 0);
     const currentLevel = Math.min(100, Math.max(
       Number(skill.currentLevel) || 0,
-      baseline?.masteryScore || 0,
+      Number(baseline?.masteryScore) || 0,
       Math.round(evidencePoints)
     ));
     return {

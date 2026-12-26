@@ -57,6 +57,8 @@ export const AICourseEngine: React.FC = () => {
       totalLevels: 20,
       currentLevel: 0,
       status: "generating",
+      skillId: nextRequired.skillId,
+      targetLevel: nextRequired.targetLevel,
       topics: sub.courseTopics?.slice(0, 5) || [skill.name]
     };
     setCourses(p => [nc, ...p]);
