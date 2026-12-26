@@ -750,7 +750,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           ...milestone,
           completed: false,
         })),
-        learningPlan: decomposition.learningPlan,
+        learningPlan: decomposition.learningPlan.map(w => ({ ...w, concepts: [] as string[], completed: false })),
         createdAt: now,
         updatedAt: now,
       };
