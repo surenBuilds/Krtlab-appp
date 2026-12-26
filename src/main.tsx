@@ -1,6 +1,7 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import Growth from './features/growth/Growth';
 import Pilot from './features/pilot/Pilot';
 import './index.css';
 import { LessonProvider } from './hooks/LessonContext';
@@ -14,7 +15,7 @@ createRoot(document.getElementById('root')!).render(
     <UserProvider>
       <TranslationProvider>
         <LessonProvider>
-          {isPilot ? <Pilot /> : <App />}
+          {window.location.pathname === '/growth' ? <Growth /> : isPilot ? <Pilot /> : <App />}
         </LessonProvider>
       </TranslationProvider>
     </UserProvider>

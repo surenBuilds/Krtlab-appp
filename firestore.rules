@@ -82,6 +82,11 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    match /opportunities/{id} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
     // 3. Lessons collection (shared educational cache)
     match /lessons/{lessonId} {
       allow read: if isSignedIn();
